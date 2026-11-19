@@ -1,0 +1,27 @@
+services:
+  cowrie:
+    image: cowrie/cowrie:latest
+    container_name: honeyscope-cowrie
+    restart: unless-stopped
+    ports:
+      - "2222:2222"
+    volumes:
+      - ./config/cowrie.cfg:/cowrie/cowrie-git/etc/cowrie.cfg:ro
+      - ./config/userdb.txt:/cowrie/cowrie-git/etc/userdb.txt:ro
+      - ./data/raw:/cowrie/cowrie-git/var/log/cowrie
+      - ./data/downloads:/cowrie/cowrie-git/var/lib/cowrie/downloads
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+
+  analytics:
+    build: .
+    container_name: honeyscope-analytics
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - cowrie

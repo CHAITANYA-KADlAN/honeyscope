@@ -1,0 +1,7 @@
+root:x:!123456
+root:x:!admin
+root:x:!root
+root:x:*
+admin:x:*
+ubuntu:x:*
+postgres:x:*
