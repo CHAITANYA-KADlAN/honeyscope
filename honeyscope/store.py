@@ -1,8 +1,6 @@
 """DuckDB persistence. Tables always exist (even when empty) so the dashboard never crashes on day one."""
 from __future__ import annotations
 
-from pathlib import Path
-
 from .config import Dataset
 from .etl import SCHEMA
 
@@ -51,10 +49,7 @@ def safe_query(ds: Dataset, sql: str, limit: int = 1000):
         raise ValueError("Only a single SELECT/WITH statement is allowed.")
     con = connect(ds)
     try:
-        try:
-            con.execute("SET enable_external_access=false")
-        except Exception:  # older DuckDB versions
-            pass
+        con.execute("SET enable_external_access=false")  # fail closed: if this cannot be set, the query must not run
         return con.execute(f"SELECT * FROM ({s}) LIMIT {int(limit)}").df()
     finally:
         con.close()

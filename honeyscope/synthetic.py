@@ -29,7 +29,7 @@ def generate_demo_logs(out_file, n_sessions: int = 300, seed: int = 7, end: date
         pre, asn, org, cc, ver, hassh = rng.choice(POOL)
         ip, t = f"{pre}.{rng.randint(1, 254)}", end - timedelta(minutes=rng.randint(1, 7 * 24 * 60))
 
-        def add(eid, dt, **kw):
+        def add(eid, dt, sid=sid, t=t, ip=ip, **kw):  # bind loop variables explicitly
             ev.append({"eventid": eid, "session": sid, "timestamp": (t + timedelta(seconds=dt)).isoformat(), "src_ip": ip, "synthetic": True, **kw})
         add("cowrie.session.connect", 0, src_port=rng.randint(32000, 65000), dst_port=2222, protocol="ssh", asn=asn, as_org=org, country_code=cc)
         add("cowrie.client.version", 1, version=ver)

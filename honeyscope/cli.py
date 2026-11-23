@@ -11,7 +11,7 @@ from pathlib import Path
 
 from . import __version__
 from .config import dataset
-from .etl import SCHEMA, build_tables, iter_events
+from .etl import build_tables, iter_events
 from .export import export_public
 from .report import build_report
 from .synthetic import generate_demo_logs

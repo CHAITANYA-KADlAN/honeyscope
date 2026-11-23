@@ -5,7 +5,7 @@ import gzip
 import json
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Iterable, Iterator
+from collections.abc import Iterable, Iterator
 from urllib.parse import urlparse
 
 import pandas as pd

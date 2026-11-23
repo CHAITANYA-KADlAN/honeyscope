@@ -25,3 +25,6 @@ include = ["honeyscope*"]
 
 [tool.ruff]
 line-length = 160
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]  # pinned so CI, laptops and newer ruff versions agree
