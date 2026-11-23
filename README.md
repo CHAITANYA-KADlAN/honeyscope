@@ -1,6 +1,56 @@
-# Honeyscope: What Actually Attacks the Internet
+# 🍯 Honeyscope: what actually attacks the internet
 
-Lightweight, containerized SSH honeypot telemetry pipeline powered by Cowrie, DuckDB, Parquet, and MITRE ATT&CK.
+Honeyscope turns raw [Cowrie](https://github.com/cowrie/cowrie) SSH/Telnet honeypot logs into **sessions, attacker campaigns, MITRE ATT&CK-mapped behavior, and a privacy-safe public dataset**, with a dashboard and reports.
 
-## Quickstart (Demo Mode)
-Run `docker compose up --build -d` and open `http://localhost:8501`.
+> **Status: early (v0.2).** The pipeline runs on **synthetic** demo data. Real findings will be published after a data-collection period. Demo data is always labelled SYNTHETIC.
+
+## Quick start (no server, no Docker)
+
+```bash
+git clone https://github.com/CHAITANYA-KADlAN/honeyscope.git && cd honeyscope
+make install && source .venv/bin/activate
+honeyscope demo                # generate SYNTHETIC logs, build the demo dataset
+python -m streamlit run honeyscope/dashboard.py
+pytest -q
+```
+
+## Why it is different
+
+- **Campaign clustering by similarity**, not exact match: sessions running the same playbook merge even when IPs, URLs, wallets, and temp-file names differ.
+- **Privacy by design:** keyed (HMAC) pseudonyms for IPs and passwords, offline GeoIP only, and a sanitized public export (`honeyscope export-public`).
+- **Safe by default:** raw logs are read-only to the analytics code, the dashboard is localhost-only, and the honeypot network blocks outbound attacks.
+- **Built for people and agents:** `--json` output, a read-only SQL command, a data dictionary, `AGENTS.md`, and tests.
+
+## Architecture
+
+```text
+cowrie (isolated network) -> data/raw/cowrie.json*  (read-only below this line)
+   worker: honeyscope watch -> DuckDB + Parquet -> dashboard (read-only, 127.0.0.1:8501)
+                                        \-> report / export-public
+```
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `honeyscope demo` | Synthetic logs + demo dataset (never touches real data) |
+| `honeyscope ingest` | Parse raw logs (rotated and `.gz` too) into DuckDB + Parquet |
+| `honeyscope watch` | Re-ingest every N seconds (worker container) |
+| `honeyscope report` | Markdown report |
+| `honeyscope export-public` | Sanitized CSVs + data card |
+| `honeyscope query "SELECT ..." --json` | Read-only SQL |
+| `honeyscope doctor` | Environment check |
+
+## Run a real honeypot
+
+Read [docs/ETHICS.md](docs/ETHICS.md), then follow [docs/SETUP.md](docs/SETUP.md). Data: [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md). Code review notes: [docs/REVIEW.md](docs/REVIEW.md).
+
+## Roadmap
+
+- [ ] 4+ weeks of real data and a first findings write-up
+- [ ] Anonymized public dataset on Hugging Face/Kaggle
+- [ ] Incremental ingest for very large logs; HTTP honeypot support
+
+## License
+
+MIT. See [LICENSE](LICENSE).

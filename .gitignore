@@ -1,0 +1,12 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+*.duckdb
+*.mmdb
+# Honeypot data is private and may contain malware: never commit it. Publish via `honeyscope export-public` only.
+data/*
+!data/.gitkeep
+reports/real-*

@@ -1,27 +1,51 @@
+# Honeypot (isolated network) + worker (ingest) + dashboard (read-only, localhost only).
+name: honeyscope
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
 services:
   cowrie:
     image: cowrie/cowrie:latest
-    container_name: honeyscope-cowrie
     restart: unless-stopped
-    ports:
-      - "2222:2222"
+    ports: ["${COWRIE_PUBLIC_PORT:-2222}:2222"]
     volumes:
       - ./config/cowrie.cfg:/cowrie/cowrie-git/etc/cowrie.cfg:ro
       - ./config/userdb.txt:/cowrie/cowrie-git/etc/userdb.txt:ro
       - ./data/raw:/cowrie/cowrie-git/var/log/cowrie
       - ./data/downloads:/cowrie/cowrie-git/var/lib/cowrie/downloads
-    cap_drop:
-      - ALL
-    security_opt:
-      - no-new-privileges:true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     mem_limit: 512m
+    pids_limit: 128
+    cpus: 0.5
+    logging: *logging
+    networks: [honeynet]
 
-  analytics:
+  worker:            # the only service that writes derived data; raw logs are mounted read-only
     build: .
-    container_name: honeyscope-analytics
-    ports:
-      - "8501:8501"
+    restart: unless-stopped
+    command: ["honeyscope", "watch", "--dataset", "real", "--interval", "300"]
+    environment:
+      HONEYSCOPE_SALT: ${HONEYSCOPE_SALT:-}
     volumes:
       - ./data:/app/data
-    depends_on:
-      - cowrie
+      - ./data/raw:/app/data/raw:ro
+    logging: *logging
+    networks: [analytics]
+
+  dashboard:         # read-only view; bound to localhost so it is never exposed to the internet
+    build: .
+    restart: unless-stopped
+    ports: ["127.0.0.1:8501:8501"]
+    volumes:
+      - ./data:/app/data:ro
+      - ./data/demo:/app/data/demo
+    logging: *logging
+    networks: [analytics]
+
+networks:
+  honeynet:
+    driver: bridge
+    ipam: { config: [{ subnet: 172.28.0.0/24 }] }
+  analytics: {}
