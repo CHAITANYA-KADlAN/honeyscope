@@ -1,4 +1,4 @@
-# 🍯 Honeyscope: what actually attacks the internet
+# Honeyscope: what actually attacks the internet
 
 Honeyscope turns raw [Cowrie](https://github.com/cowrie/cowrie) SSH/Telnet honeypot logs into **sessions, attacker campaigns, MITRE ATT&CK-mapped behavior, and a privacy-safe public dataset**, with a dashboard and reports.
 
