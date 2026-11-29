@@ -51,6 +51,12 @@ Read [docs/ETHICS.md](docs/ETHICS.md), then follow [docs/SETUP.md](docs/SETUP.md
 - [ ] Anonymized public dataset on Hugging Face/Kaggle
 - [ ] Incremental ingest for very large logs; HTTP honeypot support
 
+## Screenshots
+<img width="1280" height="717" alt="Screenshot 2026-11-29 at 12 05 19 PM" src="https://github.com/user-attachments/assets/01f3b4ef-6c18-4f17-93f5-febac500c598" />
+<img width="1276" height="711" alt="Screenshot 2026-11-29 at 12 05 58 PM" src="https://github.com/user-attachments/assets/3d41b6b3-1c72-4938-8313-051e10b954c7" />
+<img width="1280" height="718" alt="Screenshot 2026-11-29 at 12 05 30 PM" src="https://github.com/user-attachments/assets/c66451d3-ad50-4082-850c-c9d322aebaaa" />
+
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
