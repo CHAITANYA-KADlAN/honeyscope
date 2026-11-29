@@ -41,8 +41,11 @@ def generate_demo_logs(out_file, n_sessions: int = 300, seed: int = 7, end: date
             dt += 1.5
         if rng.random() < 0.6:
             u, p = rng.choice(CREDS[:4])
-            add("cowrie.login.success", dt, username=u, password=p)
-            for cmd in rng.choice(CAMPAIGNS + [None]) or []:
+            pb = rng.randrange(len(CAMPAIGNS) + 1)  # ground truth for self-tests; real Cowrie logs have no such field
+            add("cowrie.login.success", dt, username=u, password=p, playbook=pb if pb < len(CAMPAIGNS) else None)
+            if rng.random() < 0.15:
+                add("cowrie.direct-tcpip.request", dt + 0.2, dst_ip=f"198.51.100.{rng.randint(1, 254)}", dst_port=rng.choice([25, 80, 443, 3306]))
+            for cmd in (CAMPAIGNS[pb] if pb < len(CAMPAIGNS) else []):
                 dt += rng.uniform(1, 4)
                 cmd = cmd.format(n=rng.randint(2, 250))
                 add("cowrie.command.input", dt, input=cmd)

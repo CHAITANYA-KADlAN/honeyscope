@@ -2,7 +2,7 @@
 
 Honeyscope turns raw [Cowrie](https://github.com/cowrie/cowrie) SSH/Telnet honeypot logs into **sessions, attacker campaigns, MITRE ATT&CK-mapped behavior, and a privacy-safe public dataset**, with a dashboard and reports.
 
-> **Status: early (v0.2).** The pipeline runs on **synthetic** demo data. Real findings will be published after a data-collection period. Demo data is always labelled SYNTHETIC.
+> **Status: early (v0.3).** The pipeline runs on **synthetic** demo data. Real findings will be published after a data-collection period. Demo data is always labelled SYNTHETIC.
 
 ## Quick start (no server, no Docker)
 
@@ -10,6 +10,7 @@ Honeyscope turns raw [Cowrie](https://github.com/cowrie/cowrie) SSH/Telnet honey
 git clone https://github.com/CHAITANYA-KADlAN/honeyscope.git && cd honeyscope
 make install && source .venv/bin/activate
 honeyscope demo                # generate SYNTHETIC logs, build the demo dataset
+honeyscope selftest            # prove the pipeline, privacy and safety checks work
 python -m streamlit run honeyscope/dashboard.py
 pytest -q
 ```
@@ -20,6 +21,10 @@ pytest -q
 - **Privacy by design:** keyed (HMAC) pseudonyms for IPs and passwords, offline GeoIP only, and a sanitized public export (`honeyscope export-public`).
 - **Safe by default:** raw logs are read-only to the analytics code, the dashboard is localhost-only, and the honeypot network blocks outbound attacks.
 - **Built for people and agents:** `--json` output, a read-only SQL command, a data dictionary, `AGENTS.md`, and tests.
+
+## Pages
+
+**Home** (what this is and how to read it), **Results**, **Campaigns**, **Payloads**, **Tests** (self-test and environment check), **Settings**. Every chart and table has an expandable "About" box.
 
 ## Architecture
 
@@ -43,7 +48,7 @@ cowrie (isolated network) -> data/raw/cowrie.json*  (read-only below this line)
 
 ## Run a real honeypot
 
-Read [docs/ETHICS.md](docs/ETHICS.md), then follow [docs/SETUP.md](docs/SETUP.md). Data: [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md). Code review notes: [docs/REVIEW.md](docs/REVIEW.md).
+Read [docs/ETHICS.md](docs/ETHICS.md), then follow [docs/SETUP.md](docs/SETUP.md). Data: [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md). Code review notes: [docs/REVIEW.md](docs/REVIEW.md) and [docs/AUDIT.md](docs/AUDIT.md).
 
 ## Roadmap
 
@@ -54,3 +59,7 @@ Read [docs/ETHICS.md](docs/ETHICS.md), then follow [docs/SETUP.md](docs/SETUP.md
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Credits
+
+The animated background and navigation are adapted from [React Bits](https://reactbits.dev). See [NOTICE.md](NOTICE.md).

@@ -1,7 +1,9 @@
 LICENSE
+NOTICE.md
 README.md
 pyproject.toml
 honeyscope/__init__.py
+honeyscope/checks.py
 honeyscope/cli.py
 honeyscope/cluster.py
 honeyscope/config.py
@@ -20,6 +22,11 @@ honeyscope.egg-info/dependency_links.txt
 honeyscope.egg-info/entry_points.txt
 honeyscope.egg-info/requires.txt
 honeyscope.egg-info/top_level.txt
+honeyscope/assets/boot.js
+honeyscope/assets/jelly.js
+honeyscope/assets/ui.css
+honeyscope/assets/waves.js
 tests/test_mitre.py
 tests/test_pipeline.py
+tests/test_security.py
 tests/test_store.py

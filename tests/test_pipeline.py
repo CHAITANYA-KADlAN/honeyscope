@@ -6,7 +6,7 @@ from honeyscope.cluster import cluster_sessions
 from honeyscope.config import dataset
 from honeyscope.etl import SCHEMA, build_tables, iter_events
 from honeyscope.export import export_public
-from honeyscope.privacy import keyed, redact_password
+from honeyscope.privacy import COMMON_PASSWORDS, keyed, show
 from honeyscope.report import build_report
 from honeyscope.synthetic import generate_demo_logs
 
@@ -55,7 +55,7 @@ def test_clustering_merges_variants_but_separates_playbooks():
 
 def test_privacy_keyed_hashes_depend_on_secret():
     assert keyed("1.2.3.4", b"k1") != keyed("1.2.3.4", b"k2")
-    assert redact_password("123456", b"k")[1] == "123456" and redact_password("Sup3rSecret!", b"k")[1] == "<redacted:12>"
+    assert show("123456", COMMON_PASSWORDS) == "123456" and show("Sup3rSecret!", COMMON_PASSWORDS) == "<redacted:12>"
 
 
 def test_public_export_has_no_raw_ips_or_commands(tables, tmp_path):
