@@ -45,6 +45,7 @@ Code size (Python in the package; assets and tests excluded):
 | **Total Python in package** | **812** | **1056** |
 
 Shared modules got smaller or stayed flat (for example the CLI and ETL), but the total grew because v0.3 added real features: the six-page dashboard, the self-test, and privacy masking.
+Update v0.4: the wave shader (about 330 lines of WebGL) was replaced by a 100-line 2D-canvas pixel field, so the JavaScript shrank by about 40%.
 A 5x reduction was not possible without removing behavior or readability; the JavaScript for the two ported components lives in `honeyscope/assets/` (about 450 lines, mostly the wave shader).
 
 ## 3. Does every feature have a purpose?

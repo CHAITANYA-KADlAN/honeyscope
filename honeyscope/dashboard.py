@@ -12,6 +12,7 @@ import streamlit.components.v1 as components  # noqa: E402
 from honeyscope import __version__  # noqa: E402
 from honeyscope.checks import doctor, selftest  # noqa: E402
 from honeyscope.config import dataset  # noqa: E402
+from honeyscope.etl import LOG_GLOB  # noqa: E402
 from honeyscope.mitre_rules import TECH_NAMES  # noqa: E402
 from honeyscope.store import connect, has_rows, ingest  # noqa: E402
 from honeyscope.synthetic import generate_demo_logs  # noqa: E402
@@ -19,7 +20,7 @@ from honeyscope.synthetic import generate_demo_logs  # noqa: E402
 st.set_page_config(page_title="Honeyscope", layout="wide", initial_sidebar_state="collapsed")
 ss = st.session_state
 ss.setdefault("page", "Home")
-ss.setdefault("waves", True)
+ss.setdefault("theme", "Dark")
 PAGES = ["Home", "Results", "Campaigns", "Payloads", "Tests", "Settings"]
 ACCENT, ALERT, GRID = "#F5A524", "#E5484D", "#2A323C"
 real, demo = dataset("real"), dataset("demo")
@@ -34,12 +35,18 @@ def goto(page: str) -> None:
     ss["page"] = page
 
 
+def set_theme() -> None:
+    ss["theme"] = ss["theme_w"]
+
+
 st.markdown(f"<style>{asset('ui.css')}</style>", unsafe_allow_html=True)
-st.markdown(f'<div id="hs-state" data-page="{ss.page}" data-waves="{"on" if ss.waves else "off"}"></div>', unsafe_allow_html=True)
+if ss.theme == "Light":  # the dark UI is inverted for light mode, so every native widget, chart and table follows
+    st.markdown("<style>.stApp{filter:invert(1) hue-rotate(180deg)}</style>", unsafe_allow_html=True)
+st.markdown(f'<div id="hs-state" data-page="{ss.page}" data-theme="{ss.theme.lower()}"></div>', unsafe_allow_html=True)
 with st.container(key="hid"):  # hidden buttons: the jelly navigation bar clicks these
     for p in PAGES:
         st.button(p, key=f"nav_{p.lower()}", on_click=goto, args=(p,))
-components.html("<script>" + asset("waves.js") + asset("jelly.js") + asset("boot.js") + "</script>", height=0)
+components.html("<script>" + asset("pixels.js") + asset("jelly.js") + asset("boot.js") + "</script>", height=0)
 
 
 # ---------- small UI helpers ----------
@@ -149,7 +156,8 @@ def home():
             r = q(ds.name, ds.db.stat().st_mtime, "SELECT COUNT(*) n, MAX(start_time) last FROM sessions").iloc[0]
             st.markdown(f'{pill(ds)} &nbsp; **{int(r.n):,}** sessions, latest {r["last"]:%Y-%m-%d %H:%M} UTC' if int(r.n) else f"{pill(ds)} &nbsp; database exists but has no sessions yet", unsafe_allow_html=True)
         else:
-            st.markdown(f"**{'Live' if ds.name == 'real' else 'Demo'} data**: not created yet" + (" (run `honeyscope ingest`)" if ds.name == "real" else " (open Settings to generate it)"))
+            st.markdown(f"**{'Live' if ds.name == 'real' else 'Demo'} data**: not created yet" + ((" (log files found: run `honeyscope ingest`)" if ds.raw.is_dir() and any(ds.raw.glob(LOG_GLOB))
+                        else " (no honeypot logs yet: see docs/REAL_DATA.md)") if ds.name == "real" else " (open Settings to generate it)"))
     about("the terms used here", "- **Honeypot**: a decoy system that attracts attackers so their behavior can be studied safely.\n- **Session**: one connection to the honeypot, from first packet to disconnect.\n"
           "- **Campaign**: sessions that ran a similar sequence of commands, usually the same bot or toolkit.\n- **MITRE ATT&CK**: a public catalog of attacker techniques with IDs such as T1105.\n"
           "- **Pseudonym**: a keyed code standing in for an IP address; it is stable, but cannot be reversed without a secret key.\n- **Payload**: a file an attacker tried to download or upload (shown only as a hash).")
@@ -268,8 +276,9 @@ def tests():
 
 def settings():
     head("Settings", "Display options and data management.")
-    section("Appearance")
-    ss["waves"] = st.toggle("Animated wave background", value=ss.waves, help="Turn off on slow computers or to save battery.")
+    section("Appearance", "applies to every page")
+    st.radio("Theme", ["Dark", "Light"], index=["Dark", "Light"].index(ss.theme), horizontal=True, key="theme_w", on_change=set_theme)
+    st.caption("Move your cursor over the page: pixels in the background light up around it.")
     section("Demo data", "synthetic and safe to regenerate; real data is never touched")
     n = st.slider("Sessions to generate", 100, 2000, 300, 50)
     if st.button("Regenerate demo data"):
@@ -283,8 +292,8 @@ def settings():
     about("data and privacy", "Raw logs are only ever read. Source IPs are replaced by keyed pseudonyms, and unusual usernames and passwords are redacted in everything this dashboard shows. "
           "Nothing leaves your machine: there are no IP lookups, analytics, or accounts.")
     section("About")
-    st.markdown(f"Honeyscope **{__version__}**, MIT licensed. The animated background and the navigation bar are adapted from the open-source [React Bits](https://reactbits.dev) "
-                "components GradientWaves and JellyRadio; check their license before commercial use.")
+    st.markdown(f"Honeyscope **{__version__}**, MIT licensed. The page navigation bar is adapted from the open-source [React Bits](https://reactbits.dev) JellyRadio component; "
+                "check its license before commercial use. The cursor-reactive pixel background is part of this project.")
     foot()
 
 

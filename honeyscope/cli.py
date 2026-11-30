@@ -5,6 +5,7 @@ import argparse
 import json
 import sys
 import time
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 
@@ -41,12 +42,16 @@ def main(argv=None) -> int:
         p = sub.add_parser(name, help=help_)
         p.add_argument("--dataset", choices=["real", "demo"], default="demo" if name == "demo" else "real")
         p.add_argument("--json", action="store_true", help="machine-readable output")
+        if name != "demo":
+            p.add_argument("--raw", help="read honeypot logs from this folder or file instead of the default data/raw")
         for flag, kw in EXTRA.get(name, {}).items():
             p.add_argument(flag, **kw)
         if name == "query":
             p.add_argument("sql")
     a = ap.parse_args(argv)
     ds = dataset(a.dataset)
+    if getattr(a, "raw", None):
+        ds = replace(ds, raw=Path(a.raw))
 
     if a.cmd == "demo":
         generate_demo_logs(ds.raw / "cowrie.json", a.sessions, a.seed)

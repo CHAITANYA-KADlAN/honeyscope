@@ -22,9 +22,13 @@ pytest -q
 - **Safe by default:** raw logs are read-only to the analytics code, the dashboard is localhost-only, and the honeypot network blocks outbound attacks.
 - **Built for people and agents:** `--json` output, a read-only SQL command, a data dictionary, `AGENTS.md`, and tests.
 
+## Real data
+
+The dashboard works on any Cowrie log: see [docs/REAL_DATA.md](docs/REAL_DATA.md) for going from the synthetic demo to your own honeypot.
+
 ## Pages
 
-**Home** (what this is and how to read it), **Results**, **Campaigns**, **Payloads**, **Tests** (self-test and environment check), **Settings**. Every chart and table has an expandable "About" box.
+**Home** (what this is and how to read it), **Results**, **Campaigns**, **Payloads**, **Tests** (self-test and environment check), **Settings** (dark/light theme, demo data). Every chart and table has an expandable "About" box.
 
 ## Architecture
 
@@ -62,4 +66,4 @@ MIT. See [LICENSE](LICENSE).
 
 ## Credits
 
-The animated background and navigation are adapted from [React Bits](https://reactbits.dev). See [NOTICE.md](NOTICE.md).
+The page navigation is adapted from [React Bits](https://reactbits.dev) JellyRadio. See [NOTICE.md](NOTICE.md).

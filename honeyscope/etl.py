@@ -29,12 +29,13 @@ SCHEMA = {
     "tunnels": [("event_time", T), ("session_id", S), ("dst_ip", S), ("dst_port", I)],
 }
 _SHA = re.compile(r"[0-9a-fA-F]{32,64}")
+LOG_GLOB = "*cowrie*.json*"  # cowrie.json, rotated cowrie.json.2026-11-20, .gz, or copies such as honeypot1-cowrie.json
 
 
 def iter_events(path) -> Iterator[dict]:
     """Stream events from a file or every cowrie.json* file (rotated and .gz included). Malformed lines are skipped."""
     p = Path(path)
-    for f in sorted(p.glob("cowrie.json*")) if p.is_dir() else [p]:
+    for f in sorted(p.glob(LOG_GLOB)) if p.is_dir() else [p]:
         with (gzip.open if f.suffix == ".gz" else open)(f, "rt", encoding="utf-8", errors="ignore") as fh:
             for line in fh:
                 try:

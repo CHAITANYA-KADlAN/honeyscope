@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 
 from .config import dataset
-from .etl import SCHEMA, build_tables, iter_events
+from .etl import LOG_GLOB, SCHEMA, build_tables, iter_events
 from .export import export_public
 from .mitre_rules import analyze_command
 from .store import check_sql
@@ -36,6 +36,10 @@ def doctor() -> list:
     for n in ("real", "demo"):
         d = dataset(n)
         rows += [(f"{n} raw logs", d.raw.exists(), str(d.raw)), (f"{n} database", d.db.exists(), str(d.db))]
+    r = dataset("real")
+    files = sorted(r.raw.glob(LOG_GLOB)) if r.raw.is_dir() else []
+    age = f"{(time.time() - max(f.stat().st_mtime for f in files)) / 60:.0f} min" if files else ""
+    rows.append(("real honeypot logs arriving", bool(files), f"{len(files)} file(s), newest written {age} ago" if files else "no cowrie.json yet: start the honeypot (docs/REAL_DATA.md)"))
     return [{"check": c, "ok": bool(o), "detail": d} for c, o, d in rows]
 
 

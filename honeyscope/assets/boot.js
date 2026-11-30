@@ -1,13 +1,12 @@
-/* Honeyscope page bootstrap: animated wave background + jelly page navigation, injected once into the parent Streamlit page. */
+/* Honeyscope page bootstrap: cursor-reactive pixel background + jelly page navigation, injected once into the parent Streamlit page. */
 (function () {
   var P = window.parent, D = P.document;
   if (P.__hs) return;
   P.__hs = 1;
-  var wv = D.createElement('div');
-  wv.id = 'hs-waves';
-  D.body.insertBefore(wv, D.body.firstChild);
-  var waves = GradientWaves(P, wv, {horizonColor: '#2B1500', waveColor: '#F5A524', crestColor: '#FFE7B3', speed: 0.3, amplitude: 2.2, quality: 'low', dpr: 1,
-    opacity: 0.6, brightness: 0.85, grain: 0.15, intro: true, mouseInteraction: true, swellOnClick: true});
+  var bg = D.createElement('div');
+  bg.id = 'hs-bg';
+  D.body.insertBefore(bg, D.body.firstChild);
+  var field = PixelField(P, bg, {});
   var nav = D.createElement('div'), host = D.createElement('div');
   nav.id = 'hs-nav';
   nav.innerHTML = '<span class="hs-brand">HONEYSCOPE</span>';
@@ -20,7 +19,9 @@
     var s = D.getElementById('hs-state');
     if (!s) return;
     jr.set(s.getAttribute('data-page'));
-    waves.enable(s.getAttribute('data-waves') === 'on');
+    var light = s.getAttribute('data-theme') === 'light';
+    D.documentElement.classList.toggle('hs-light', light);
+    field.setTheme(light ? 'light' : 'dark');
   }
   new P.MutationObserver(sync).observe(D.body, {childList: true, subtree: true});
   sync();

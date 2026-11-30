@@ -9,7 +9,7 @@
 ## Map
 - `etl.py`: SCHEMA (single source of truth) and `build_tables()` (pure pandas). Treat every log field as untrusted.
 - `mitre_rules.py`, `cluster.py`, `privacy.py`, `export.py`: analysis and sanitization. `store.py`: DuckDB and the SQL guard. `checks.py`: doctor and selftest.
-- `dashboard.py`: Streamlit pages (Home, Results, Campaigns, Payloads, Tests, Settings). `assets/`: `ui.css`, plus `boot.js`, `jelly.js`, `waves.js` (React Bits components ported to plain JS).
+- `dashboard.py`: Streamlit pages (Home, Results, Campaigns, Payloads, Tests, Settings). `assets/`: `ui.css`, `boot.js`, `jelly.js` (React Bits JellyRadio ported to plain JS), `pixels.js` (cursor-reactive pixel background, 2D canvas). Light theme = the app is CSS-inverted in `dashboard.py`; elements outside it are styled in `ui.css` under `html.hs-light`.
 - Navigation: the visible jelly bar in the parent page clicks hidden Streamlit buttons (`nav_<page>`); the page marker `#hs-state` tells the bar which page is active.
 
 ## Rules
