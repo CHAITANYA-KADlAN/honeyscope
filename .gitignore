@@ -10,3 +10,6 @@ __pycache__/
 data/*
 !data/.gitkeep
 reports/real-*
+*.egg-info/
+build/
+dist/

@@ -17,16 +17,16 @@ from .geo import GeoResolver
 from .mitre_rules import analyze_command
 from .privacy import COMMON_PASSWORDS, COMMON_USERS, keyed, show
 
-T, S, I, D, B, L = "TIMESTAMP", "VARCHAR", "BIGINT", "DOUBLE", "BOOLEAN", "VARCHAR[]"
+T, S, BI, D, B, L = "TIMESTAMP", "VARCHAR", "BIGINT", "DOUBLE", "BOOLEAN", "VARCHAR[]"
 SCHEMA = {
-    "sessions": [("session_id", S), ("start_time", T), ("end_time", T), ("duration_sec", D), ("src_ip", S), ("ip_pseudonym", S), ("src_port", I), ("dst_port", I),
-                 ("protocol", S), ("client_version", S), ("hassh", S), ("asn", I), ("as_org", S), ("country_code", S), ("login_attempts", I), ("login_success", B),
-                 ("commands_count", I), ("artifacts_count", I), ("campaign_cluster_id", S), ("campaign_kind", S)],
+    "sessions": [("session_id", S), ("start_time", T), ("end_time", T), ("duration_sec", D), ("src_ip", S), ("ip_pseudonym", S), ("src_port", BI), ("dst_port", BI),
+                 ("protocol", S), ("client_version", S), ("hassh", S), ("asn", BI), ("as_org", S), ("country_code", S), ("login_attempts", BI), ("login_success", B),
+                 ("commands_count", BI), ("artifacts_count", BI), ("campaign_cluster_id", S), ("campaign_kind", S)],
     "auth_events": [("event_time", T), ("session_id", S), ("success", B), ("username", S), ("username_display", S), ("password_hmac", S), ("password_display", S),
                     ("mitre_technique_id", S)],
-    "commands": [("event_time", T), ("session_id", S), ("cmd_index", I), ("raw_input", S), ("normalized_cmd", S), ("subcommands", L), ("mitre_tactics", L), ("mitre_techniques", L)],
-    "artifacts": [("event_time", T), ("session_id", S), ("direction", S), ("shasum", S), ("url", S), ("url_domain", S), ("file_size_bytes", I)],
-    "tunnels": [("event_time", T), ("session_id", S), ("dst_ip", S), ("dst_port", I)],
+    "commands": [("event_time", T), ("session_id", S), ("cmd_index", BI), ("raw_input", S), ("normalized_cmd", S), ("subcommands", L), ("mitre_tactics", L), ("mitre_techniques", L)],
+    "artifacts": [("event_time", T), ("session_id", S), ("direction", S), ("shasum", S), ("url", S), ("url_domain", S), ("file_size_bytes", BI)],
+    "tunnels": [("event_time", T), ("session_id", S), ("dst_ip", S), ("dst_port", BI)],
 }
 _SHA = re.compile(r"[0-9a-fA-F]{32,64}")
 LOG_GLOB = "*cowrie*.json*"  # cowrie.json, rotated cowrie.json.2026-11-20, .gz, or copies such as honeypot1-cowrie.json
@@ -60,7 +60,7 @@ def _s(v, n: int = 256) -> str:
 
 def _frame(rows: list, table: str) -> pd.DataFrame:
     df = pd.DataFrame(rows, columns=[c for c, _ in SCHEMA[table]])
-    conv = {T: lambda c: pd.to_datetime(c, utc=True).dt.tz_convert(None), I: lambda c: pd.to_numeric(c, errors="coerce").astype("Int64"),
+    conv = {T: lambda c: pd.to_datetime(c, utc=True).dt.tz_convert(None), BI: lambda c: pd.to_numeric(c, errors="coerce").astype("Int64"),
             D: lambda c: pd.to_numeric(c, errors="coerce").astype(float), B: lambda c: c.fillna(False).astype(bool)}
     for c, typ in SCHEMA[table]:
         if typ in conv:
