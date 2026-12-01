@@ -1,25 +1,24 @@
 # AGENTS.md: guide for AI coding agents and new contributors
 
-**What this is:** Honeyscope turns Cowrie honeypot logs into analytics (sessions, campaigns, MITRE ATT&CK, payload hashes), a dashboard, reports, and a privacy-safe public dataset.
+**What this is:** Honeyscope turns Cowrie honeypot logs into analytics (sessions, campaigns, MITRE ATT&CK, payload hashes), a six-page dashboard, reports, and a privacy-safe public dataset.
 
 ## Commands
-- `make install` then `make test` (pytest) and `make lint` (ruff). `make check` equivalents are what CI runs.
-- `honeyscope doctor --json` checks the environment. `honeyscope demo --json` builds SYNTHETIC data.
-- `honeyscope query "SELECT ..." --dataset demo --json` runs a read-only SQL query (tables: see docs/DATA_DICTIONARY.md).
+- `make install` then `pytest -q` and `ruff check .` (what CI runs). `honeyscope selftest` runs the end-to-end self-test (exit code 1 on failure).
+- `honeyscope doctor --json`, `honeyscope demo`, `honeyscope query "SELECT ..." --dataset demo --json` (read-only; tables in docs/DATA_DICTIONARY.md).
 
 ## Map
-- `honeyscope/etl.py`: SCHEMA (single source of truth for tables) and `build_tables()` (pure pandas, no DB).
-- `honeyscope/mitre_rules.py`: ATT&CK rules + `normalize()`. `cluster.py`: campaign clustering. `privacy.py`, `export.py`: pseudonymization and public export.
-- `honeyscope/store.py`: DuckDB write/read. `dashboard.py`: Streamlit, read-only. `cli.py`: entry point.
+- `etl.py`: SCHEMA (single source of truth) and `build_tables()` (pure pandas). Treat every log field as untrusted.
+- `mitre_rules.py`, `cluster.py`, `privacy.py`, `export.py`: analysis and sanitization. `store.py`: DuckDB and the SQL guard. `checks.py`: doctor and selftest.
+- `dashboard.py`: Streamlit pages (Home, Results, Campaigns, Payloads, Tests, Settings). `assets/`: `ui.css`, `boot.js`, `jelly.js` (React Bits JellyRadio ported to plain JS), `pixels.js` (cursor-reactive pixel background, 2D canvas). Light theme = the app is CSS-inverted in `dashboard.py`; elements outside it are styled in `ui.css` under `html.hs-light`.
+- Navigation: the visible jelly bar in the parent page clicks hidden Streamlit buttons (`nav_<page>`); the page marker `#hs-state` tells the bar which page is active.
 
-## Rules (important)
-1. **Never write to `data/raw/`** or modify real logs. Demo data lives under `data/demo/`.
-2. **Never commit `data/`**, `.env`, `.salt`, or `*.duckdb`. Never execute captured payloads.
-3. Never log or print raw passwords or source IPs in reports or exports; use `ip_pseudonym` and `password_display`.
-4. No network calls with attacker data (no third-party IP lookups). GeoIP is offline only.
-5. Changing a table or column: update `SCHEMA` in `etl.py`, `docs/DATA_DICTIONARY.md`, and tests together.
-6. New MITRE rules need a test in `tests/test_mitre.py`, including a negative case (a word inside `echo` must not match).
-7. Synthetic data must keep using documentation IP ranges (203.0.113.0/24, 198.51.100.0/24, 192.0.2.0/24) and be labelled SYNTHETIC.
+## Rules
+1. Never write to `data/raw/`; demo data lives under `data/demo/`. Never commit `data/`, `.env`, `.salt`, or `*.duckdb`. Never execute captured payloads.
+2. Never print or export raw IPs, usernames, passwords, or commands outside the private database; use `ip_pseudonym`, `username_display`, `password_display`.
+3. No network calls with attacker data. No external scripts or fonts in the UI assets.
+4. Changing a table or column: update `SCHEMA`, `docs/DATA_DICTIONARY.md`, and tests together. New MITRE rules need positive and negative tests.
+5. Synthetic data must use documentation IP ranges (203.0.113.0/24, 198.51.100.0/24, 192.0.2.0/24) and be labelled SYNTHETIC.
+6. New dashboard features need an "About" box (`about(...)`) explaining the data in plain language.
 
 ## Definition of done
-`pytest -q` and `ruff check .` pass; docs updated; no new network calls; no data files staged.
+`pytest -q`, `ruff check .`, and `honeyscope selftest` pass; docs updated; no new network calls; no data files staged.

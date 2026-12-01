@@ -35,7 +35,9 @@ COMPILED = [(tac, tid, re.compile(pat, re.I)) for tac, tid, _, pat in RULES]
 TECH_NAMES = {tid: f"{tid}: {name}" for _, tid, name, _ in RULES} | {BASELINE[1]: f"{BASELINE[1]}: {BASELINE[2]}",
                                                                       "T1110.001": "T1110.001: Password Guessing", "T1078": "T1078: Valid Accounts"}
 SPLIT_RE = re.compile(r"\s*(?:;|&&|\|\||\||`|\$\()\s*")
+MAX_LEN = 2000  # bound work on attacker-controlled input
 NORMS = [
+    (re.compile(r"""(echo\s+(?:-e\s+)?)(['"]).*?\2(?=\s*\|\s*(?:chpasswd|passwd)\b)"""), r'\1"<SECRET>"'),
     (re.compile(r"https?://[^\s\"';|]+"), "<URL>"),
     (re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?\b"), "<IP>"),
     (re.compile(r"ssh-(?:rsa|ed25519|dss)\s+[A-Za-z0-9+/=]+"), "ssh-<KEYTYPE> <KEY>"),
@@ -48,14 +50,15 @@ NORMS = [
 
 def normalize(cmd: str) -> str:
     """Strip volatile parts (URLs, IPs, keys, temp files, hashes, numbers) so one playbook gets one fingerprint."""
-    out = (cmd or "").strip()
+    out = str(cmd or "")[:MAX_LEN].strip()
     for rx, token in NORMS:
         out = rx.sub(token, out)
     return re.sub(r"\s+", " ", out)
 
 
 def analyze_command(raw: str) -> dict:
-    subs = [s.strip() for s in SPLIT_RE.split(raw or "") if s.strip()]
+    raw = str(raw or "")[:MAX_LEN]
+    subs = [s.strip() for s in SPLIT_RE.split(raw) if s.strip()]
     tacs, tids = set(), set()
     for s in subs:
         for tac, tid, rx in COMPILED:

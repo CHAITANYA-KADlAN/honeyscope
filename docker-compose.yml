@@ -27,9 +27,9 @@ services:
     restart: unless-stopped
     command: ["honeyscope", "watch", "--dataset", "real", "--interval", "300"]
     environment:
-      HONEYSCOPE_SALT: ${HONEYSCOPE_SALT:-}
-    volumes:
-      - ./data:/app/data
+      HONEYSCOPE_SALT: ${HONEYSCOPE_SALT:?set HONEYSCOPE_SALT in .env}
+    volumes:   # least privilege: no access to captured malware in data/downloads
+      - ./data/real:/app/data/real
       - ./data/raw:/app/data/raw:ro
     logging: *logging
     networks: [analytics]
@@ -38,8 +38,10 @@ services:
     build: .
     restart: unless-stopped
     ports: ["127.0.0.1:8501:8501"]
+    environment:
+      HONEYSCOPE_SALT: ${HONEYSCOPE_SALT:?set HONEYSCOPE_SALT in .env}
     volumes:
-      - ./data:/app/data:ro
+      - ./data/real:/app/data/real:ro
       - ./data/demo:/app/data/demo
     logging: *logging
     networks: [analytics]

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "honeyscope"
-version = "0.2.0"
+version = "0.4.0"
 description = "Analytics and open data for real-world honeypot attacks"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -19,6 +19,9 @@ dev = ["pytest>=8", "ruff>=0.6", "duckdb>=1.1", "pyarrow>=17"]
 
 [project.scripts]
 honeyscope = "honeyscope.cli:main"
+
+[tool.setuptools.package-data]
+honeyscope = ["assets/*"]
 
 [tool.setuptools.packages.find]
 include = ["honeyscope*"]

@@ -26,7 +26,7 @@ def build_report(tables: dict, synthetic: bool = False, title: str = "Honeyscope
     camp["first_seen"] = camp["first_seen"].dt.strftime("%Y-%m-%d")
     tech = c.explode("mitre_techniques").groupby("mitre_techniques").size().rename("commands").reset_index().sort_values("commands", ascending=False).head(10) if not c.empty else c
     geo = s.groupby(["country_code", "as_org"]).size().rename("sessions").reset_index().sort_values("sessions", ascending=False).head(8)
-    users = a.groupby(["username", "password_display"]).size().rename("attempts").reset_index().sort_values("attempts", ascending=False).head(10)
+    users = a.groupby(["username_display", "password_display"]).size().rename("attempts").reset_index().sort_values("attempts", ascending=False).head(10)
     got_in = int(s["login_success"].sum())
     return (f"# {title}\n\n{banner}Period: {s['start_time'].min():%Y-%m-%d} to {s['start_time'].max():%Y-%m-%d}\n\n"
             f"- Sessions: **{len(s):,}** from **{s['ip_pseudonym'].nunique():,}** unique sources\n"

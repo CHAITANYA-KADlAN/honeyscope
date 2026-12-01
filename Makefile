@@ -21,3 +21,5 @@ down:        ## stop everything
 	docker compose down
 report:      ## write a report for real data
 	honeyscope report
+check:       ## lint + tests + self-test (run before every push)
+	ruff check . && pytest -q && honeyscope selftest
